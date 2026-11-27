@@ -74,9 +74,13 @@
   --color-warning-foreground: var(--warning-foreground);
   --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-google: "Google Sans", var(--font-sans);
 }
 
 :root {
+  --google-background: #ffffff;
+  --google-border: #747775;
+  --google-foreground: #1f1f1f;
   --radius: 0.5rem;
   /* Warm paper and ink, like a printed eye chart, with a deep teal for actions. */
   --background: oklch(0.985 0.002 200);
@@ -113,6 +117,20 @@
   --sidebar-accent-foreground: oklch(0.27 0.06 200);
   --sidebar-border: oklch(0.88 0.008 200);
   --sidebar-ring: oklch(0.4 0.075 200);
+}
+
+.dark {
+  --google-background: #131314;
+  --google-border: #8e918f;
+  --google-foreground: #e3e3e3;
+}
+
+.google-auth-button,
+.google-auth-button:hover {
+  background: var(--google-background);
+  border-color: var(--google-border);
+  color: var(--google-foreground);
+  font-family: var(--font-google);
 }
 
 @layer base {

@@ -15,6 +15,13 @@
       "when": 1795763903262,
       "tag": "0001_validate_readability_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795818511607,
+      "tag": "0002_create_private_user_profiles",
+      "breakpoints": true
     }
   ]
 }

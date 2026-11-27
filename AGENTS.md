@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
@@ -38,3 +40,5 @@ use the editor.
 - Design tokens (paper/ink/teal, Atkinson Hyperlegible body, Instrument Serif headings) are defined in `src/styles.css`; base text is 17px and controls are at least 40px tall. Why: the audience has imperfect vision.
 
 - Account state is shared through one root AuthProvider; invalidate routes only for identity transitions. Why: competing subscribers and token-refresh invalidation cause stale account controls and repeated protected requests.
+- Google sign-in uses the generated Lovable OAuth helper with a public same-origin return URL; existing auth state handles post-session navigation. Why: managed OAuth supports both preview popups and published redirects without premature protected-route access.
+- Private account names and avatars live in `public.profiles`, with owner-only read/update policies and an auth signup trigger plus an existing-user backfill. Why: all sign-in methods get a profile without exposing personal data to other users.
