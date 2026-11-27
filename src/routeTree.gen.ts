@@ -10,33 +10,149 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedPrescriptionsIndexRouteImport } from './routes/_authenticated/prescriptions.index'
+import { Route as AuthenticatedPrescriptionsNewRouteImport } from './routes/_authenticated/prescriptions.new'
+import { Route as AuthenticatedResultsConfigIdRouteImport } from './routes/_authenticated/results.$configId'
+import { Route as AuthenticatedPrescriptionsIdDeviceRouteImport } from './routes/_authenticated/prescriptions.$id.device'
+import { Route as AuthenticatedPrescriptionsIdEditRouteImport } from './routes/_authenticated/prescriptions.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPrescriptionsIndexRoute =
+  AuthenticatedPrescriptionsIndexRouteImport.update({
+    id: '/prescriptions/',
+    path: '/prescriptions/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPrescriptionsNewRoute =
+  AuthenticatedPrescriptionsNewRouteImport.update({
+    id: '/prescriptions/new',
+    path: '/prescriptions/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedResultsConfigIdRoute =
+  AuthenticatedResultsConfigIdRouteImport.update({
+    id: '/results/$configId',
+    path: '/results/$configId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPrescriptionsIdDeviceRoute =
+  AuthenticatedPrescriptionsIdDeviceRouteImport.update({
+    id: '/prescriptions/$id/device',
+    path: '/prescriptions/$id/device',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPrescriptionsIdEditRoute =
+  AuthenticatedPrescriptionsIdEditRouteImport.update({
+    id: '/prescriptions/$id/edit',
+    path: '/prescriptions/$id/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/prescriptions/new': typeof AuthenticatedPrescriptionsNewRoute
+  '/results/$configId': typeof AuthenticatedResultsConfigIdRoute
+  '/prescriptions/': typeof AuthenticatedPrescriptionsIndexRoute
+  '/prescriptions/$id/device': typeof AuthenticatedPrescriptionsIdDeviceRoute
+  '/prescriptions/$id/edit': typeof AuthenticatedPrescriptionsIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/prescriptions/new': typeof AuthenticatedPrescriptionsNewRoute
+  '/results/$configId': typeof AuthenticatedResultsConfigIdRoute
+  '/prescriptions': typeof AuthenticatedPrescriptionsIndexRoute
+  '/prescriptions/$id/device': typeof AuthenticatedPrescriptionsIdDeviceRoute
+  '/prescriptions/$id/edit': typeof AuthenticatedPrescriptionsIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/prescriptions/new': typeof AuthenticatedPrescriptionsNewRoute
+  '/_authenticated/results/$configId': typeof AuthenticatedResultsConfigIdRoute
+  '/_authenticated/prescriptions/': typeof AuthenticatedPrescriptionsIndexRoute
+  '/_authenticated/prescriptions/$id/device': typeof AuthenticatedPrescriptionsIdDeviceRoute
+  '/_authenticated/prescriptions/$id/edit': typeof AuthenticatedPrescriptionsIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/prescriptions/new'
+    | '/results/$configId'
+    | '/prescriptions/'
+    | '/prescriptions/$id/device'
+    | '/prescriptions/$id/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/prescriptions/new'
+    | '/results/$configId'
+    | '/prescriptions'
+    | '/prescriptions/$id/device'
+    | '/prescriptions/$id/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/_authenticated/prescriptions/new'
+    | '/_authenticated/results/$configId'
+    | '/_authenticated/prescriptions/'
+    | '/_authenticated/prescriptions/$id/device'
+    | '/_authenticated/prescriptions/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +164,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/prescriptions/': {
+      id: '/_authenticated/prescriptions/'
+      path: '/prescriptions'
+      fullPath: '/prescriptions/'
+      preLoaderRoute: typeof AuthenticatedPrescriptionsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/prescriptions/new': {
+      id: '/_authenticated/prescriptions/new'
+      path: '/prescriptions/new'
+      fullPath: '/prescriptions/new'
+      preLoaderRoute: typeof AuthenticatedPrescriptionsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/results/$configId': {
+      id: '/_authenticated/results/$configId'
+      path: '/results/$configId'
+      fullPath: '/results/$configId'
+      preLoaderRoute: typeof AuthenticatedResultsConfigIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/prescriptions/$id/device': {
+      id: '/_authenticated/prescriptions/$id/device'
+      path: '/prescriptions/$id/device'
+      fullPath: '/prescriptions/$id/device'
+      preLoaderRoute: typeof AuthenticatedPrescriptionsIdDeviceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/prescriptions/$id/edit': {
+      id: '/_authenticated/prescriptions/$id/edit'
+      path: '/prescriptions/$id/edit'
+      fullPath: '/prescriptions/$id/edit'
+      preLoaderRoute: typeof AuthenticatedPrescriptionsIdEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedPrescriptionsNewRoute: typeof AuthenticatedPrescriptionsNewRoute
+  AuthenticatedResultsConfigIdRoute: typeof AuthenticatedResultsConfigIdRoute
+  AuthenticatedPrescriptionsIndexRoute: typeof AuthenticatedPrescriptionsIndexRoute
+  AuthenticatedPrescriptionsIdDeviceRoute: typeof AuthenticatedPrescriptionsIdDeviceRoute
+  AuthenticatedPrescriptionsIdEditRoute: typeof AuthenticatedPrescriptionsIdEditRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedPrescriptionsNewRoute: AuthenticatedPrescriptionsNewRoute,
+  AuthenticatedResultsConfigIdRoute: AuthenticatedResultsConfigIdRoute,
+  AuthenticatedPrescriptionsIndexRoute: AuthenticatedPrescriptionsIndexRoute,
+  AuthenticatedPrescriptionsIdDeviceRoute:
+    AuthenticatedPrescriptionsIdDeviceRoute,
+  AuthenticatedPrescriptionsIdEditRoute: AuthenticatedPrescriptionsIdEditRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
