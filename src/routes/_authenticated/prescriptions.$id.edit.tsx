@@ -4,11 +4,10 @@ import { toast } from "sonner";
 
 import { fieldsFromValues, PrescriptionForm } from "@/components/prescription-form";
 import { RouteError, RouteNotFound, RoutePending } from "@/components/route-states";
-import { supabase } from "@/integrations/supabase/client";
-import { computeSettings } from "@/lib/vision/calc";
-import { assertId, prescriptionQuery, rowToDevice, toRow } from "@/lib/vision/data";
+import { useServerFn } from "@tanstack/react-start";
+import { updatePrescriptionFn } from "@/lib/vision.functions";
+import { assertId, prescriptionQuery } from "@/lib/vision/data";
 import type { PrescriptionValues } from "@/lib/vision/schema";
-import type { Json } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/prescriptions/$id/edit")({
   loader: async ({ context, params }) => {
@@ -37,30 +36,9 @@ function EditPrescription() {
   const queryClient = useQueryClient();
   const { data: row } = useSuspenseQuery(prescriptionQuery(id));
 
+  const saveOnServer = useServerFn(updatePrescriptionFn);
   const save = useMutation({
-    mutationFn: async (values: PrescriptionValues) => {
-      const { error } = await supabase
-        .from("prescriptions")
-        .update({ ...toRow(values), updated_at: new Date().toISOString() })
-        .eq("id", id);
-      if (error) throw error;
-
-      // Saved device settings were worked out from the old numbers, so work them out again.
-      const { data: configs, error: readError } = await supabase
-        .from("device_configs")
-        .select("*")
-        .eq("prescription_id", id);
-      if (readError) throw readError;
-      const rx = { od: values.od, os: values.os };
-      for (const config of configs) {
-        const result = computeSettings(rx, rowToDevice(config), config.correction_worn);
-        const { error: updateError } = await supabase
-          .from("device_configs")
-          .update({ settings: result.settings as unknown as Json })
-          .eq("id", config.id);
-        if (updateError) throw updateError;
-      }
-    },
+    mutationFn: (values: PrescriptionValues) => saveOnServer({ data: { id, values } }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["prescriptions"] });
       await queryClient.invalidateQueries({ queryKey: ["device-configs"] });
@@ -80,8 +58,18 @@ function EditPrescription() {
         <PrescriptionForm
           initial={fieldsFromValues({
             label: row.label,
-            od: { sphere: row.od_sphere, cylinder: row.od_cylinder, axis: row.od_axis, add: row.od_add },
-            os: { sphere: row.os_sphere, cylinder: row.os_cylinder, axis: row.os_axis, add: row.os_add },
+            od: {
+              sphere: row.od_sphere,
+              cylinder: row.od_cylinder,
+              axis: row.od_axis,
+              add: row.od_add,
+            },
+            os: {
+              sphere: row.os_sphere,
+              cylinder: row.os_cylinder,
+              axis: row.os_axis,
+              add: row.os_add,
+            },
           })}
           submitLabel="Save changes"
           busy={save.isPending}

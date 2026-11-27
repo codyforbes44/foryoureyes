@@ -14,7 +14,11 @@ export const IOS_TEXT_STEPS: { label: string; pt: number; larger: boolean }[] = 
   { label: "position 9 of 12 with Larger Accessibility Sizes on", pt: 33, larger: true },
   { label: "position 10 of 12 with Larger Accessibility Sizes on", pt: 40, larger: true },
   { label: "position 11 of 12 with Larger Accessibility Sizes on", pt: 47, larger: true },
-  { label: "position 12 of 12 (far right) with Larger Accessibility Sizes on", pt: 53, larger: true },
+  {
+    label: "position 12 of 12 (far right) with Larger Accessibility Sizes on",
+    pt: 53,
+    larger: true,
+  },
 ];
 /** Points per inch: iPhones about 163, iPads about 132. */
 export const IOS_PHONE_PT_PER_INCH = 163;
@@ -76,9 +80,21 @@ export const COMMON_RESOLUTIONS: Resolution[] = [
 
 export const DEVICE_DEFAULTS: Record<
   "ios" | "android" | "windows" | "mac",
-  { label: string; screenInches: number; distanceCm: number; minDistanceCm: number; maxDistanceCm: number }
+  {
+    label: string;
+    screenInches: number;
+    distanceCm: number;
+    minDistanceCm: number;
+    maxDistanceCm: number;
+  }
 > = {
-  ios: { label: "iPhone or iPad", screenInches: 6.1, distanceCm: 35, minDistanceCm: 20, maxDistanceCm: 60 },
+  ios: {
+    label: "iPhone or iPad",
+    screenInches: 6.1,
+    distanceCm: 35,
+    minDistanceCm: 20,
+    maxDistanceCm: 60,
+  },
   android: {
     label: "Android phone or tablet",
     screenInches: 6.5,
@@ -86,6 +102,12 @@ export const DEVICE_DEFAULTS: Record<
     minDistanceCm: 20,
     maxDistanceCm: 60,
   },
-  windows: { label: "Windows PC", screenInches: 24, distanceCm: 60, minDistanceCm: 35, maxDistanceCm: 100 },
+  windows: {
+    label: "Windows PC",
+    screenInches: 24,
+    distanceCm: 60,
+    minDistanceCm: 35,
+    maxDistanceCm: 100,
+  },
   mac: { label: "Mac", screenInches: 13.6, distanceCm: 50, minDistanceCm: 35, maxDistanceCm: 100 },
 };

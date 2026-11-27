@@ -3,18 +3,24 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { PrescriptionForm } from "@/components/prescription-form";
-import { supabase } from "@/integrations/supabase/client";
-import { toRow } from "@/lib/vision/data";
+import { useServerFn } from "@tanstack/react-start";
+import { createPrescriptionFn } from "@/lib/vision.functions";
 import type { PrescriptionValues } from "@/lib/vision/schema";
 
 export const Route = createFileRoute("/_authenticated/prescriptions/new")({
   head: () => ({
     meta: [
       { title: "Enter your prescription — Sightline" },
-      { name: "description", content: "Type in the numbers from your eye prescription for each eye." },
+      {
+        name: "description",
+        content: "Type in the numbers from your eye prescription for each eye.",
+      },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Enter your prescription — Sightline" },
-      { property: "og:description", content: "Type in the numbers from your eye prescription for each eye." },
+      {
+        property: "og:description",
+        content: "Type in the numbers from your eye prescription for each eye.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -26,12 +32,9 @@ function NewPrescription() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const createOnServer = useServerFn(createPrescriptionFn);
   const create = useMutation({
-    mutationFn: async (values: PrescriptionValues) => {
-      const { data, error } = await supabase.from("prescriptions").insert(toRow(values)).select("id").single();
-      if (error) throw error;
-      return data.id;
-    },
+    mutationFn: (values: PrescriptionValues) => createOnServer({ data: values }),
     onSuccess: async (id) => {
       await queryClient.invalidateQueries({ queryKey: ["prescriptions"] });
       await navigate({ to: "/prescriptions/$id/device", params: { id } });

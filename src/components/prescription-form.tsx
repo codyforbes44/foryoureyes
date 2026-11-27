@@ -127,7 +127,7 @@ export function PrescriptionForm({
 
       <div className="grid gap-6 sm:grid-cols-2">
         {eyes.map(({ side, title }) => (
-          <fieldset key={side} className="rounded-xl border border-border bg-card p-5">
+          <fieldset key={side} className="rounded-lg border border-border bg-card p-5">
             <legend className="px-2 font-display text-3xl">{title}</legend>
             <div className="space-y-5">
               {EYE_INPUTS.map((input) => {

@@ -23,6 +23,8 @@ export type Database = {
           prescription_id: string
           resolution_height: number | null
           resolution_width: number | null
+          scale_corrected: number
+          scale_uncorrected: number
           screen_inches: number
           settings: Json
           user_id: string
@@ -36,6 +38,8 @@ export type Database = {
           prescription_id: string
           resolution_height?: number | null
           resolution_width?: number | null
+          scale_corrected?: number
+          scale_uncorrected?: number
           screen_inches: number
           settings?: Json
           user_id?: string
@@ -49,6 +53,8 @@ export type Database = {
           prescription_id?: string
           resolution_height?: number | null
           resolution_width?: number | null
+          scale_corrected?: number
+          scale_uncorrected?: number
           screen_inches?: number
           settings?: Json
           user_id?: string

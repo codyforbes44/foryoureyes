@@ -8,6 +8,13 @@
       "when": 1795749828571,
       "tag": "0000_create_prescriptions_and_device_configs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795763903262,
+      "tag": "0001_validate_readability_preferences",
+      "breakpoints": true
     }
   ]
 }

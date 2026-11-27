@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
@@ -54,7 +56,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
@@ -62,7 +64,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
+          </Button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -84,10 +86,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sightline — screen settings from your eye prescription" },
-      { name: "description", content: "Enter your eye prescription and get the exact text size, zoom and contrast settings for your phone, tablet or computer." },
+      {
+        name: "description",
+        content:
+          "Turn your eye prescription and preferred text size into practical screen settings for phones, tablets and computers.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Sightline — screen settings from your eye prescription" },
-      { property: "og:description", content: "Enter your eye prescription and get the exact text size, zoom and contrast settings for your phone, tablet or computer." },
+      {
+        property: "og:description",
+        content:
+          "Turn your eye prescription and preferred text size into practical screen settings for phones, tablets and computers.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -132,16 +142,18 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <footer className="border-t border-border px-4 py-6 text-center text-sm text-muted-foreground">
-          Comfort settings calculated from your prescription. Not medical advice.
-        </footer>
-      </div>
-      <Toaster position="top-center" />
+      <AuthProvider>
+        <div className="flex min-h-screen flex-col">
+          <SiteHeader />
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <footer className="border-t border-border px-4 py-6 text-center text-sm text-muted-foreground">
+            Comfort settings calculated from your prescription. Not medical advice.
+          </footer>
+        </div>
+        <Toaster position="top-center" />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

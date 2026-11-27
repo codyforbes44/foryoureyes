@@ -31,8 +31,10 @@ use the editor.
 
 ## Project rules
 
-- The settings calculation is a pure module in `src/lib/vision/calc.ts` (no I/O, no React). Why: every rule must be unit-testable; tests live in `src/test/vision-calc.test.ts`.
+- `src/lib/vision/calc.ts` maps personally chosen text sizes to platform settings. It must not infer visual acuity, blur or readability from a lens prescription. Why: a prescription alone cannot support those claims.
 - Per-platform setting scales (text steps, scale percentages, base sizes) live only in `src/lib/vision/device-scales.ts`. Why: a wrong device value is corrected in one place.
-- Saved data is read and written from the browser with the generated client under owner-only row-level security; query definitions live in `src/lib/vision/data.ts`. Why: the session is browser-held, so no server function is needed.
+- Saved prescriptions and device settings go through authenticated server functions in `src/lib/vision.functions.ts`, which validate every write and scope it to the caller. Why: database rules alone do not enforce form validation.
 - Signed-in pages sit under `src/routes/_authenticated/`, whose layout sets `ssr: false` and checks the session in `beforeLoad`. Why: the server cannot see the browser-held session.
 - Design tokens (paper/ink/teal, Atkinson Hyperlegible body, Instrument Serif headings) are defined in `src/styles.css`; base text is 17px and controls are at least 40px tall. Why: the audience has imperfect vision.
+
+- Account state is shared through one root AuthProvider; invalidate routes only for identity transitions. Why: competing subscribers and token-refresh invalidation cause stale account controls and repeated protected requests.

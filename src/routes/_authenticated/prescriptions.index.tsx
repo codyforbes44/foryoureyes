@@ -15,7 +15,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteRecordFn } from "@/lib/vision.functions";
 import { prescriptionsQuery, type PrescriptionRow } from "@/lib/vision/data";
 import { DEVICE_DEFAULTS } from "@/lib/vision/device-scales";
 import { formatDioptre } from "@/lib/vision/schema";
@@ -28,10 +29,16 @@ export const Route = createFileRoute("/_authenticated/prescriptions/")({
   head: () => ({
     meta: [
       { title: "My prescriptions — Sightline" },
-      { name: "description", content: "Your saved prescriptions and the device settings made from them." },
+      {
+        name: "description",
+        content: "Your saved prescriptions and the device settings made from them.",
+      },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "My prescriptions — Sightline" },
-      { property: "og:description", content: "Your saved prescriptions and the device settings made from them." },
+      {
+        property: "og:description",
+        content: "Your saved prescriptions and the device settings made from them.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -63,7 +70,10 @@ function ConfirmDelete({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" className="h-10 px-3 text-base text-destructive hover:text-destructive">
+        <Button
+          variant="ghost"
+          className="h-10 px-3 text-base text-destructive hover:text-destructive"
+        >
           {trigger}
         </Button>
       </AlertDialogTrigger>
@@ -85,15 +95,16 @@ function Prescriptions() {
   const queryClient = useQueryClient();
   const { data: rows } = useSuspenseQuery(prescriptionsQuery());
 
+  const deleteOnServer = useServerFn(deleteRecordFn);
   const remove = useMutation({
-    mutationFn: async ({ table, id }: { table: "prescriptions" | "device_configs"; id: string }) => {
-      const { error } = await supabase.from(table).delete().eq("id", id);
-      if (error) throw error;
-    },
+    mutationFn: (values: { table: "prescriptions" | "device_configs"; id: string }) =>
+      deleteOnServer({ data: values }),
     onSuccess: async (_d, vars) => {
       await queryClient.invalidateQueries({ queryKey: ["prescriptions"] });
       queryClient.removeQueries({ queryKey: ["device-configs"] });
-      toast.success(vars.table === "prescriptions" ? "Prescription deleted" : "Device settings deleted");
+      toast.success(
+        vars.table === "prescriptions" ? "Prescription deleted" : "Device settings deleted",
+      );
     },
     onError: () => toast.error("That wasn't deleted. Please try again."),
   });
@@ -108,7 +119,7 @@ function Prescriptions() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-border bg-card p-8 text-center">
+        <div className="mt-8 rounded-lg border border-dashed border-border bg-card p-8 text-center">
           <p className="text-lg">You haven't saved a prescription yet.</p>
           <p className="mt-1 text-muted-foreground">
             Add one to get the screen settings that match your eyes.
@@ -119,7 +130,7 @@ function Prescriptions() {
           {rows.map((row) => {
             const rx: PrescriptionRow = row;
             return (
-              <li key={rx.id} className="rounded-xl border border-border bg-card p-5">
+              <li key={rx.id} className="rounded-lg border border-border bg-card p-5">
                 <h2 className="text-3xl">{rx.label}</h2>
                 <dl className="mt-3 space-y-1">
                   <div>
@@ -171,8 +182,8 @@ function Prescriptions() {
                             params={{ configId: c.id }}
                             className="min-w-0 text-primary underline underline-offset-4"
                           >
-                            {DEVICE_DEFAULTS[c.device_type as DeviceType].label}, {c.screen_inches}″ at{" "}
-                            {c.viewing_distance_cm} cm ·{" "}
+                            {DEVICE_DEFAULTS[c.device_type as DeviceType].label}, {c.screen_inches}″
+                            at {c.viewing_distance_cm} cm ·{" "}
                             {c.correction_worn ? "with glasses" : "without glasses"}
                           </Link>
                           <ConfirmDelete

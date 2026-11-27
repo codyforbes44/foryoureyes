@@ -75,7 +75,8 @@ function AuthPage() {
       <div className="mx-auto max-w-md px-4 py-12">
         <h1 className="text-5xl">Check your email</h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          We sent a confirmation link to {email}. Open it to finish creating your account, then sign in.
+          We sent a confirmation link to {email}. Open it to finish creating your account, then sign
+          in.
         </p>
         <Button
           variant="outline"
@@ -145,7 +146,8 @@ function AuthPage() {
             </p>
             <p>
               New here?{" "}
-              <button
+              <Button
+                variant="link"
                 type="button"
                 className="cursor-pointer text-primary underline underline-offset-4"
                 onClick={() => {
@@ -154,13 +156,14 @@ function AuthPage() {
                 }}
               >
                 Create an account
-              </button>
+              </Button>
             </p>
           </>
         ) : (
           <p>
             Already have an account?{" "}
-            <button
+            <Button
+              variant="link"
               type="button"
               className="cursor-pointer text-primary underline underline-offset-4"
               onClick={() => {
@@ -169,7 +172,7 @@ function AuthPage() {
               }}
             >
               Sign in
-            </button>
+            </Button>
           </p>
         )}
       </div>

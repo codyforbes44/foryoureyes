@@ -7,10 +7,10 @@ import { RouteError, RouteNotFound, RoutePending } from "@/components/route-stat
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
-import { computeSettings } from "@/lib/vision/calc";
-import { assertId, prescriptionQuery, rowToPrescription } from "@/lib/vision/data";
+import { useServerFn } from "@tanstack/react-start";
+import { createDeviceFn } from "@/lib/vision.functions";
+import { ReadabilityControl } from "@/components/readability-control";
+import { assertId, prescriptionQuery } from "@/lib/vision/data";
 import { COMMON_RESOLUTIONS, DEVICE_DEFAULTS } from "@/lib/vision/device-scales";
 import { deviceSchema, toNumber } from "@/lib/vision/schema";
 import type { DeviceInput, DeviceType } from "@/lib/vision/types";
@@ -23,10 +23,16 @@ export const Route = createFileRoute("/_authenticated/prescriptions/$id/device")
   head: () => ({
     meta: [
       { title: "Choose your device — Sightline" },
-      { name: "description", content: "Pick the device, screen size and viewing distance to get settings for." },
+      {
+        name: "description",
+        content: "Pick the device, screen size and viewing distance to get settings for.",
+      },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Choose your device — Sightline" },
-      { property: "og:description", content: "Pick the device, screen size and viewing distance to get settings for." },
+      {
+        property: "og:description",
+        content: "Pick the device, screen size and viewing distance to get settings for.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -38,7 +44,10 @@ export const Route = createFileRoute("/_authenticated/prescriptions/$id/device")
 });
 
 const DEVICE_TYPES: DeviceType[] = ["ios", "android", "windows", "mac"];
-const DEFAULT_RESOLUTION: Record<"windows" | "mac", string> = { windows: "1920x1080", mac: "2560x1664" };
+const DEFAULT_RESOLUTION: Record<"windows" | "mac", string> = {
+  windows: "1920x1080",
+  mac: "2560x1664",
+};
 
 function ChoiceCard({
   name,
@@ -58,7 +67,7 @@ function ChoiceCard({
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-card p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring",
+        "flex cursor-pointer items-start gap-3 rounded-lg border-2 bg-card p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring",
         checked ? "border-primary bg-accent" : "border-border",
       )}
     >
@@ -89,6 +98,8 @@ function DeviceStep() {
   const [distance, setDistance] = useState(String(DEVICE_DEFAULTS.ios.distanceCm));
   const [resolution, setResolution] = useState(DEFAULT_RESOLUTION.windows);
   const [corrected, setCorrected] = useState(true);
+  const [scaleCorrected, setScaleCorrected] = useState(1);
+  const [scaleUncorrected, setScaleUncorrected] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const needsResolution = type === "windows" || type === "mac";
@@ -101,26 +112,10 @@ function DeviceStep() {
     if (next === "windows" || next === "mac") setResolution(DEFAULT_RESOLUTION[next]);
   }
 
+  const saveOnServer = useServerFn(createDeviceFn);
   const save = useMutation({
-    mutationFn: async (device: DeviceInput) => {
-      const result = computeSettings(rowToPrescription(row), device, corrected);
-      const { data, error } = await supabase
-        .from("device_configs")
-        .insert({
-          prescription_id: id,
-          device_type: device.type,
-          screen_inches: device.screenInches,
-          viewing_distance_cm: device.viewingDistanceCm,
-          resolution_width: device.resolutionWidth ?? null,
-          resolution_height: device.resolutionHeight ?? null,
-          correction_worn: corrected,
-          settings: result.settings as unknown as Json,
-        })
-        .select("id")
-        .single();
-      if (error) throw error;
-      return data.id;
-    },
+    mutationFn: (device: DeviceInput) =>
+      saveOnServer({ data: { prescriptionId: id, device, corrected } }),
     onSuccess: async (configId) => {
       await queryClient.invalidateQueries({ queryKey: ["prescriptions"] });
       await navigate({ to: "/results/$configId", params: { configId } });
@@ -134,6 +129,8 @@ function DeviceStep() {
       type,
       screenInches: toNumber(screen),
       viewingDistanceCm: distanceNumber,
+      scaleCorrected,
+      scaleUncorrected,
     });
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -269,7 +266,7 @@ function DeviceStep() {
               checked={!corrected}
               onChange={() => setCorrected(false)}
               title="Without glasses or contacts"
-              body="Text sized so you can read uncorrected, where possible."
+              body="Choose a size to try without your correction."
             />
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
@@ -277,7 +274,17 @@ function DeviceStep() {
           </p>
         </fieldset>
 
-        <Button type="submit" disabled={save.isPending} className="h-14 w-full text-lg sm:w-auto sm:px-10">
+        <ReadabilityControl
+          value={corrected ? scaleCorrected : scaleUncorrected}
+          corrected={corrected}
+          onChange={corrected ? setScaleCorrected : setScaleUncorrected}
+        />
+
+        <Button
+          type="submit"
+          disabled={save.isPending}
+          className="h-14 w-full text-lg sm:w-auto sm:px-10"
+        >
           {save.isPending ? "Working it out…" : "Show my settings"}
         </Button>
       </form>

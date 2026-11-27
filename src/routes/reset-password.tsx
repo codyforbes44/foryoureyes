@@ -37,10 +37,16 @@ function ResetPassword() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || (fromLink && session)) setReady("yes");
     });
+    const timer = window.setTimeout(() => setReady((r) => (r === "checking" ? "no" : r)), 10000);
     void supabase.auth.getSession().then(({ data: s }) => {
-      setReady((r) => (r === "yes" ? r : s.session && fromLink ? "yes" : fromLink ? "checking" : "no"));
+      setReady((r) =>
+        r === "yes" ? r : s.session && fromLink ? "yes" : fromLink ? "checking" : "no",
+      );
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      window.clearTimeout(timer);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   async function onSubmit(e: FormEvent) {

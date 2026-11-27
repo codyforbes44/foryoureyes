@@ -1,0 +1,7 @@
+ALTER TABLE public.device_configs ADD COLUMN scale_corrected numeric NOT NULL DEFAULT 1, ADD COLUMN scale_uncorrected numeric NOT NULL DEFAULT 1;
+ALTER TABLE public.device_configs ADD CONSTRAINT device_config_scales CHECK (scale_corrected BETWEEN 1 AND 4 AND scale_uncorrected BETWEEN 1 AND 4);
+ALTER TABLE public.device_configs ADD CONSTRAINT device_config_resolution CHECK ((resolution_width IS NULL AND resolution_height IS NULL) OR (resolution_width BETWEEN 320 AND 16384 AND resolution_height BETWEEN 240 AND 16384));
+ALTER TABLE public.prescriptions ADD CONSTRAINT prescription_quarters CHECK (mod(od_sphere*4,1)=0 AND mod(os_sphere*4,1)=0 AND mod(od_cylinder*4,1)=0 AND mod(os_cylinder*4,1)=0 AND mod(od_add*4,1)=0 AND mod(os_add*4,1)=0);
+ALTER TABLE public.prescriptions ADD CONSTRAINT prescription_axis_required CHECK ((od_cylinder=0 OR od_axis BETWEEN 1 AND 180) AND (os_cylinder=0 OR os_axis BETWEEN 1 AND 180));
+DROP POLICY "Owners can update device configs" ON public.device_configs;
+CREATE POLICY "Owners can update device configs" ON public.device_configs FOR UPDATE TO authenticated USING ((select auth.uid())=user_id) WITH CHECK ((select auth.uid())=user_id AND prescription_id IN (SELECT id FROM public.prescriptions WHERE user_id=(select auth.uid())));
